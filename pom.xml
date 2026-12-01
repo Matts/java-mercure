@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.matts</groupId>
     <artifactId>java-mercure</artifactId>
-    <version>0.14.4-2</version>
+    <version>0.14.4-3</version>
     <packaging>jar</packaging>
     <name>Java Mercure SDK</name>
     <description>Java Mercure SDK</description>

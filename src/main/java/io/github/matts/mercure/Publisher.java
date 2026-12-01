@@ -8,12 +8,18 @@ import io.github.matts.mercure.http.exceptions.ForbiddenException;
 import io.github.matts.mercure.http.exceptions.NotFoundException;
 import io.github.matts.mercure.http.exceptions.UnauthorizedException;
 
+import java.io.Closeable;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.UUID;
 
-public class Publisher {
+/**
+ * Publishes updates to a Mercure hub. Thread-safe: create one per hub and reuse it, then {@link #close()} it on shutdown;
+ * every instance holds its own connection pool.
+ */
+public class Publisher implements Closeable {
 
-    private Client httpClient;
+    private final Client httpClient;
 
     public Publisher(String mercureHub, String mercureToken) {
         this.httpClient = new Client(mercureHub, mercureToken);
@@ -21,6 +27,10 @@ public class Publisher {
 
     public Publisher(String mercureHub, String mercureToken, int connectTimeoutMs, int socketTimeoutMs) {
         this.httpClient = new Client(mercureHub, mercureToken, connectTimeoutMs, socketTimeoutMs);
+    }
+
+    public Publisher(String mercureHub, String mercureToken, int connectTimeoutMs, int socketTimeoutMs, int maxConnections) {
+        this.httpClient = new Client(mercureHub, mercureToken, connectTimeoutMs, socketTimeoutMs, maxConnections);
     }
 
     public Message publish(Message message) throws UnauthorizedPublisherException, PublishRejectedException,
@@ -50,5 +60,10 @@ public class Publisher {
         } catch (NotFoundException e) {
             throw new HubNotFoundException();
         }
+    }
+
+    @Override
+    public void close() throws IOException {
+        httpClient.close();
     }
 }
